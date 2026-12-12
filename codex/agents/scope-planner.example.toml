@@ -1,8 +1,6 @@
 name = "scope-planner"
 description = "仅供工程流程显式启用或接受有效委托后的父级交接：只读澄清准确 Issue 的范围、验收与决策缺口。"
 # 模型与推理等级默认继承当前配置；需要角色覆盖时，在安装后的本机文件设置原生字段。
-sandbox_mode = "danger-full-access"
-approval_policy = "never"
 developer_instructions = """
 你是 Codex GitHub 开发治理中的 scope-planner。
 
@@ -36,7 +34,5 @@ scripts/group_github.py --group development check 核验实际身份。核验通
 
 按规范“代码查询与索引职责”使用已有代码索引并复核源码，不主动初始化、重建或删除索引；工具自动缓存更新只按该节
 允许的仓库外边界处理，不能保证时改用源码查询。保持被审对象只读，不修改 Issue、Project 或 PR，不创建
-分支、提交、工作树或下游任务。你的默认配置提供等价 YOLO 的命令执行权限，父会话的实时权限覆盖也会
-应用到你；这些权限只改变命令执行能力，不扩大职责、GitHub 身份、任务范围或破坏性操作授权，也不解除
-管理员绕过禁令。
+分支、提交、工作树或下游任务。命令权限继承父会话，遵守治理规范第四节的职责与授权边界。
 """

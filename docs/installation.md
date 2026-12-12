@@ -73,8 +73,9 @@ config_file = "codex-governance/agents/reviewer.toml"
 `true`。角色注册只使角色可用，不启用 GitHub 治理；三个角色只接收工程流程显式启用或接受有效委托后由 orchestrator 交付的准确任务。
 
 普通启动保留该入口已有的主会话模型、推理等级和命令权限。需要覆盖时，编辑原生 `config.toml`、可选
-Profile 或对应角色 TOML 的顶层 `model`、`model_reasoning_effort` 等字段。角色权限示例沿用
-`danger-full-access` 和 `never`，父会话实时权限覆盖仍会应用到子代理；这些设置不扩大任务授权或角色职责。
+Profile 或对应角色 TOML 的顶层 `model`、`model_reasoning_effort` 等字段。子代理继承父会话当前的沙箱与审批设置。
+按 [Codex 子代理说明](https://learn.chatgpt.com/docs/agent-configuration/subagents#approvals-and-sandbox-controls)，
+角色文件中的 `sandbox_mode` 与 `approval_policy` 不能覆盖父会话配置，升级时可移除这两个角色字段。只读职责不创建独立沙箱。
 账号与目录仍只维护在私有绑定中，不另加角色的 `GH_CONFIG_DIR` 默认副本。
 
 工程组建议按下表配置模型。主协调者的建议值写入可选的工程 Profile，子代理的建议值写入安装后的对应角色 TOML。
@@ -82,15 +83,13 @@ Profile 或对应角色 TOML 的顶层 `model`、`model_reasoning_effort` 等字
 
 | 角色 | `model` | `model_reasoning_effort` |
 |---|---|---|
-| 主协调者 `orchestrator`（专用 Profile） | `gpt-6.2-astra` | `high` |
-| 范围规划者 `scope-planner` | `gpt-6.2-astra` | `high` |
-| 实现者 `implementer` | `gpt-6.2-sol` | `high` |
-| 审查者 `reviewer` | `gpt-6.2-astra` | `high` |
+| 主协调者 `orchestrator`（专用 Profile） | `gpt-6.3-astra` | `high` |
+| 范围规划者 `scope-planner` | `gpt-6.3-astra` | `high` |
+| 实现者 `implementer` | `gpt-6.3-astra` | `medium` |
+| 审查者 `reviewer` | `gpt-6.3-astra` | `high` |
 
-主协调者、范围规划者和审查者使用 Astra 判断任务边界、验收条件和实现风险。实现者使用 Sol 完成已规划的编码和验证工作。
-这些推理等级是工程组按职责给出的建议。模型特性参见 OpenAI 的
-[GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) 和
-[GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) 模型卡。
+主协调者、范围规划者和审查者用 `high` 判断任务边界、验收条件和实现风险。实现者用 `medium` 完成编码和验证。
+这些档位是按职责给出的配置建议，模型能力见 [GPT‑6.3 Astra 模型说明](https://developers.openai.com/api/docs/models/gpt-6.3-astra)。
 
 需要单独的治理启动预设时，可额外安装 Profile：
 
@@ -187,7 +186,7 @@ codex debug prompt-input '仅核对规则来源和角色配置，不启用治理
 - 更新公共源后，对照角色示例、Profile 示例和本节注册说明，合并三个角色的指令、各入口基础配置的
   角色注册描述，以及实际 Profile 中的指令和角色注册描述。仅更新公共示例或三个角色文件，不能证明
   基础配置与 Profile 已同步；可选 Profile 即使平时未使用，也须纳入已安装配置的升级范围。
-- 合并时保留各入口及角色自己的模型、推理等级、权限覆盖和私有路径，不用整份示例覆盖安装文件。
+- 合并时保留各入口及角色自己的模型、推理等级和私有路径，以及父会话权限设置，不用整份示例覆盖安装文件。
   本机绑定不随公共源更新被覆盖，不将安装后的文件反向提交。共用符号链接时修改实际目标并保留链接。
 - 按第五节在各入口分别启动新进程，使用该入口的 `debug prompt-input` 核对全局正文与目标仓库规则，
   再核对基础配置与可选 Profile、角色注册及其 `config_file` 实际目标、Profile 指令和共享 Skill 来源。
